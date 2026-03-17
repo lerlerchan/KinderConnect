@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinderConnect Dashboard</title>
+</head>
+<body>
+  <h1>KinderConnect Local Dashboard</h1>
+  <p>Hardware-safe MVP: local browser UI, local SQLite storage, CPU-first processing.</p>
+
+  <h2>Add Observation</h2>
+  <form id="observation-form">
+    <label>Child ID <input name="child_id" required /></label><br />
+    <label>Teacher ID <input name="teacher_id" required /></label><br />
+    <label>Category
+      <select name="category">
+        <option>general</option>
+        <option>academic</option>
+        <option>social</option>
+        <option>emotional</option>
+        <option>behavioral</option>
+      </select>
+    </label><br />
+    <label>Observed At <input name="observed_at" placeholder="2026-03-17T09:00:00" required /></label><br />
+    <label>Note <textarea name="note" required></textarea></label><br />
+    <button type="submit">Save Observation</button>
+  </form>
+
+  <pre id="result"></pre>
+
+  <script>
+    const form = document.getElementById("observation-form");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
+      const payload = Object.fromEntries(formData.entries());
+      const response = await fetch("/api/ingest/observation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await response.json();
+      result.textContent = JSON.stringify(body, null, 2);
+    });
+  </script>
+</body>
+</html>
